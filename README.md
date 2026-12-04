@@ -57,7 +57,7 @@ to GitHub Pages.
 - `charly.yml` — the `ubuntu-repo-vm` `kind: vm` template and the
   `check-ubuntu-repo` bed.
 - `.github/workflows/build.yml` — the manual package build + Pages deploy.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `charly.gpg` — the apt repo signing key.
 - `index.html` — the Pages landing page.
 - `README.md` — this user overview.
