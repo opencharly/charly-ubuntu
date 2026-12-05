@@ -50,7 +50,7 @@ check-ubuntu-repo:
         disposable: true
         lifecycle: dev
         description: >-
-            Proves the repo-based install from the published charly-ubuntu apt repo (opencharly.github.io/charly-ubuntu) — the R10 acceptance for the nFPM packaging cutover's Ubuntu leg. Boots the disposable Ubuntu 26.04 LTS (resolute) cloud-image VM (ubuntu-repo-vm), installs the charly GPG key + adds the apt repo, `apt install charly`, asserts the PACKAGED /usr/bin/charly reports the same version the package manager recorded for the installed package, and proves the welded command plugins dispatch project-less from /tmp.
+            Proves the repo-based install from the published charly-ubuntu apt repo (opencharly.github.io/charly-ubuntu) — the R10 acceptance for the nFPM packaging cutover's Ubuntu leg. Boots the disposable Ubuntu 26.04 LTS (resolute) cloud-image VM (ubuntu-repo-vm), installs the charly GPG key + adds the apt repo, `apt install charly`, asserts the PACKAGED /usr/bin/charly reports the same version the package manager recorded for the installed package, and proves the packaged binary's declared dependencies are installed (`charly doctor --packaged`).
         add_candy:
             # The bed deploys onto a VM, so the "vm" deploy substrate must be in this
             # bed's own candy closure — measured: without it, `deploy add` fails with
@@ -136,14 +136,23 @@ check-ubuntu-repo:
                 test -n "$installed" && test -n "$packaged" &&
                 test "$installed" = "$packaged" &&
                 echo UBUNTU-REPO-VERSION-OK
-            - check: the welded command plugins dispatch project-less from /tmp
-              id: ubuntu-welded-command-project-less
+            - check: the packaged charly's declared dependencies are installed (project-less from /tmp)
+              id: ubuntu-packaged-deps
               exit_status: 0
               stdout:
-                - contains: UBUNTU-WELDED-CMD-OK
+                - contains: 'Packaged Dependencies'
               context:
                 - runtime
               command: |
                 cd /tmp &&
-                charly doctor 2>/dev/null | grep -q 'Summary:' &&
-                echo UBUNTU-WELDED-CMD-OK
+                charly doctor --packaged
+            - check: a declared dependency removed out-of-band makes --packaged fail, while the old grep still passes (the negative case + the vacuous-assertion spike)
+              id: ubuntu-packaged-deps-negative
+              exit_status: 1
+              stdout:
+                - contains: 'OLD-GREP-STILL-PASSES'
+                - contains: 'gocryptfs'
+              context:
+                - runtime
+              command: |
+                cd /tmp && sudo dpkg --force-depends -r gocryptfs >/dev/null 2>&1; charly doctor 2>/dev/null | grep -q 'Summary:' && echo OLD-GREP-STILL-PASSES; charly doctor --packaged
