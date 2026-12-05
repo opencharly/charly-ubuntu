@@ -136,7 +136,7 @@ check-ubuntu-repo:
                 test -n "$installed" && test -n "$packaged" &&
                 test "$installed" = "$packaged" &&
                 echo UBUNTU-REPO-VERSION-OK
-            - check: the packaged charly's declared dependencies are installed
+            - check: the packaged charly's declared dependencies are installed (project-less from /tmp)
               id: ubuntu-packaged-deps
               exit_status: 0
               stdout:
@@ -146,3 +146,12 @@ check-ubuntu-repo:
               command: |
                 cd /tmp &&
                 charly doctor --packaged
+            - check: a declared dependency removed out-of-band makes --packaged fail (the negative case)
+              id: ubuntu-packaged-deps-negative
+              exit_status: 1
+              stdout:
+                - contains: 'gocryptfs'
+              context:
+                - runtime
+              command: |
+                sudo dpkg --force-depends -r gocryptfs; charly doctor --packaged
