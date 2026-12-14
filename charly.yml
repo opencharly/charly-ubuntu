@@ -8,16 +8,8 @@
 # from opencharly/charly's charly.yml — the artifact owner is the repo that
 # publishes the repo.
 repo: github.com/opencharly/charly-ubuntu
-defaults:
-    platform:
-        - linux/amd64
-    tag: auto
-    registry: ghcr.io/opencharly
-    build:
-        - deb
-    merge:
-        auto: false
-        max_mb: 128
+default:
+    image_registry: ghcr.io/opencharly
 
 # ubuntu-repo-vm — the disposable Ubuntu 26.04 LTS cloud-image VM the bed boots.
 ubuntu-repo-vm:
@@ -38,7 +30,6 @@ ubuntu-repo-vm:
         machine: q35
         firmware: uefi-insecure
         ssh:
-            port_auto: true
             key_source: generate
         cloud_init:
             timezone: UTC
@@ -156,3 +147,5 @@ check-ubuntu-repo:
                 - runtime
               command: |
                 cd /tmp && sudo dpkg --force-depends -r gocryptfs >/dev/null 2>&1; charly doctor 2>/dev/null | grep -q 'Summary:' && echo OLD-GREP-STILL-PASSES; charly doctor --packaged
+        publish:
+            default: {}

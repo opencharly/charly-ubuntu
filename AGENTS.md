@@ -52,7 +52,8 @@ Canonical files:
   repo's `packaging:` section first.
 - Keep the `check-ubuntu-repo` bed honest against the PUBLISHED repo. Its VM
   template pins `firmware: uefi-insecure` (the Ubuntu cloud image does not boot
-  under `bios`) and `ssh.port_auto` so concurrent beds never collide.
+  under `bios`). Its SSH port is the derived `ssh` publication, never an authored
+  one, so concurrent beds never collide.
 - New behaviour claims belong in the bed's `plan:` as an observable `check:`
   step.
 
